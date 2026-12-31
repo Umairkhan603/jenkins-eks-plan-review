@@ -1,0 +1,38 @@
+name: Verify plan review
+on: [push, pull_request, workflow_dispatch]
+permissions:
+  contents: read
+jobs:
+  review:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 18
+    env:
+      CHECKPOINT_DISABLE: "1"
+      AWS_EC2_METADATA_DISABLED: "true"
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - uses: hashicorp/setup-terraform@dfe3c3f87815947d99a8997f908cb6525fc44e9e
+        with:
+          terraform_version: 1.9.8
+          terraform_wrapper: false
+      - name: Check EKS and receipt
+        run: |
+          bash ci/run.sh init
+          bash ci/run.sh check
+          terraform -chdir=infra test -no-color
+          bash ci/run.sh plan
+      - name: Exercise Jenkins approval decisions
+        run: |
+          if ! git show-ref --verify --quiet refs/heads/main; then git branch main HEAD; fi
+          bash ci/jenkins.sh
+  nodes:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+      - run: bash ci/nodes.sh

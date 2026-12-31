@@ -1,0 +1,15 @@
+.terraform/
+*.tfstate*
+*.tfvars*
+*.tfplan
+.env*
+*.pem
+*.log
+backend.tf
+kubeconfig*
+__pycache__/
+*.bundle
+*.tfrc
+.receipt*
+.private/
+*.tfplan.*
