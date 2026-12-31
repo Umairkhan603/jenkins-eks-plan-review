@@ -4,6 +4,8 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 test -x "$(command -v terraform)"
 test -d infra/.terraform/providers/registry.terraform.io
+# Only the downloaded provider packages are shared with the container UID.
+chmod -R a+rX infra/.terraform/providers
 test "$(git rev-parse HEAD)" = "$(git rev-parse main)"
 tmp=$(mktemp -d)
 cleanup() {

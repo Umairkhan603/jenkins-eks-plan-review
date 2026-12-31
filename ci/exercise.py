@@ -74,7 +74,7 @@ def run(number, mode, expected):
         if status():
             raise RuntimeError("build ended before approval")
         log = console()
-        assert sys.argv[1] in log and "APPLY local receipt" not in log
+        assert "REVIEW commit=" + sys.argv[1] in log and "APPLY local receipt" not in log
         digest = re.search(r"PLAN sha256=([a-f0-9]{64})", log).group(1)
         saved = WORK / "receipt/.private/review.tfplan"
         assert saved.is_file() and saved.stat().st_mode & 0o077 == 0
@@ -96,7 +96,7 @@ def run(number, mode, expected):
             assert "PASS receipt matches mock plan" in log
             assert "PASS local state empty" in log
         for line in log.splitlines():
-            if line.startswith(("REVIEW ", "PLAN ", "APPROVED ", "BLOCKED ", "PASS ", "APPLY ")):
+            if line.startswith(("[Pipeline] { (", "REVIEW ", "PLAN ", "APPROVED ", "BLOCKED ", "PASS ", "APPLY ")):
                 print(line)
         print(f"PASS Jenkins #{number} {mode} => {result}")
     except Exception:
